@@ -1,0 +1,13 @@
+# Generated
+dist
+node_modules
+package-lock.json
+*.tsbuildinfo
+
+# Markdown is written by hand (prettier pads the tables)
+*.md
+
+# Editor settings
+*.code-workspace
+.claude
+deploy.sh

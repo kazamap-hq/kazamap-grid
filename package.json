@@ -1,0 +1,96 @@
+{
+  "name": "@kazamap/grid",
+  "version": "0.1.0",
+  "description": "React-first, Spatial-native Data Grid powered by TanStack Table & Virtual",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/plugins/geometry/index.d.ts",
+      "import": "./dist/geometry.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json",
+    "build:demo": "vite build --mode demo",
+    "perf": "node scripts/perf.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepublishOnly": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build"
+  },
+  "keywords": [
+    "react",
+    "datagrid",
+    "table",
+    "tanstack",
+    "gis",
+    "spatial",
+    "postgis"
+  ],
+  "homepage": "https://github.com/kazamap-hq/kazamap-grid#readme",
+  "bugs": {
+    "url": "https://github.com/kazamap-hq/kazamap-grid/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "tasuku kazama",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kazamap-hq/kazamap-grid.git"
+  },
+  "peerDependencies": {
+    "@kazamap/react-maplibre-draw": "^0.1.1",
+    "maplibre-gl": "^5.24.0 || ^6.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "maplibre-gl": {
+      "optional": true
+    },
+    "@kazamap/react-maplibre-draw": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@tanstack/react-table": "^8.20.5",
+    "@tanstack/react-virtual": "^3.11.0"
+  },
+  "devDependencies": {
+    "@kazamap/react-maplibre-draw": "^0.1.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^29.1.1",
+    "maplibre-gl": "^6.11.0",
+    "prettier": "3.9.10",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^5.0.4"
+  }
+}

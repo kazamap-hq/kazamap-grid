@@ -1,0 +1,1811 @@
+/* ==========================================================================
+   kazamap-grid Base Styles (AG Grid Quartz Inspired)
+   ========================================================================== */
+
+:root {
+  /* Colors are light-dark(light, dark). Which one applies is set by color-scheme below (so each value is written in one place) */
+  --kz-grid-bg: light-dark(#ffffff, #111827);
+  --kz-grid-header-bg: light-dark(#f8fafc, #1f2937);
+  --kz-grid-header-text: light-dark(#475569, #9ca3af);
+  --kz-grid-text: light-dark(#0f172a, #f9fafb);
+  --kz-grid-text-muted: light-dark(#64748b, #9ca3af);
+  --kz-grid-border: light-dark(#e2e8f0, #374151);
+  --kz-grid-row-border: light-dark(#f1f5f9, #1f2937);
+  --kz-grid-row-hover: light-dark(#f8fafc, #1f2937);
+  --kz-grid-row-selected: light-dark(#eff6ff, rgba(30, 58, 138, 0.25));
+  --kz-grid-accent: light-dark(#2563eb, #3b82f6);
+  --kz-grid-font-size: 12px;
+  --kz-grid-cell-padding-x: 12px;
+  /* The grid writes the row height onto its outer element (change it with rowHeight, theme.rowHeightCompact / rowHeightComfortable). Changing it here has no effect */
+  --kz-grid-row-height: 32px;
+  /* Follows the OS setting (prefers-color-scheme) by default */
+  --kz-grid-color-scheme: light dark;
+}
+
+/* When the app switches themes itself: .dark forces dark, .light forces light (on any ancestor) */
+.dark {
+  --kz-grid-color-scheme: dark;
+}
+
+.light {
+  --kz-grid-color-scheme: light;
+}
+
+/* The grid and popovers rendered into body. This sets the light-dark() colors and the colors of form controls (such as the date input's calendar) */
+.kz-grid-wrapper,
+.kz-grid-menu,
+.kz-grid-distinct,
+.kz-grid-tag-editor,
+.kz-geom-popup,
+.kz-geom-editor {
+  color-scheme: var(--kz-grid-color-scheme);
+}
+
+.kz-grid-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  font-size: var(--kz-grid-font-size);
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.kz-grid-body-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.kz-grid-table-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Overlay the loading bar and veil */
+  position: relative;
+}
+
+/* Loading (loading, or a dataSource block loading): bar along the top */
+.kz-grid-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.kz-grid-loading-bar {
+  width: 30%;
+  height: 100%;
+  background: var(--kz-grid-accent);
+  animation: kz-grid-loading 1.1s ease-in-out infinite;
+}
+
+@keyframes kz-grid-loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* Light veil over the rows while loading (scrolling and input still work) */
+.kz-grid-loading-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--kz-grid-bg);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* dataSource rows not loaded yet (same height as a row) */
+.kz-grid-row.kz-grid-row-skeleton {
+  cursor: default;
+}
+
+.kz-grid-skeleton {
+  display: block;
+  width: 60%;
+  height: 0.8em;
+  border-radius: 4px;
+  /* --kz-grid-row-border is too close to the background and hover color on the light side, so use a darker border color */
+  background: var(--kz-grid-border);
+  animation: kz-grid-skeleton 1.2s ease-in-out infinite alternate;
+}
+
+/* Rows of a dataSource block that failed to load (same height as a row) */
+.kz-grid-row.kz-grid-row-error {
+  cursor: default;
+}
+
+/* Make the text follow horizontal scrolling (with overflow: hidden the cell becomes a scroll container and sticky doesn't work) */
+.kz-grid-td.kz-grid-td-error {
+  overflow: visible;
+}
+
+.kz-grid-row-error-content {
+  position: sticky;
+  left: var(--kz-grid-cell-padding-x);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-row-error-retry,
+.kz-grid-distinct-retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kz-grid-accent);
+  cursor: pointer;
+}
+
+.kz-grid-distinct-retry {
+  margin-left: 8px;
+}
+
+@keyframes kz-grid-skeleton {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-grid-loading-bar,
+  .kz-grid-skeleton,
+  .kz-grid-tool-panel-item-moved {
+    animation: none;
+  }
+}
+
+.kz-grid-scroll-viewport {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  /* Row positions are set by the virtualizer (so the browser doesn't adjust the scroll position when the top spacer changes) */
+  overflow-anchor: none;
+}
+
+/* Keyboard navigation: the scroll viewport holds focus, and the focused cell gets an outline */
+.kz-grid-scroll-viewport:focus {
+  outline: none;
+}
+
+.kz-grid-scroll-viewport:focus .kz-grid-cell-active {
+  outline: 2px solid var(--kz-grid-accent);
+  outline-offset: -2px;
+}
+
+.kz-grid-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+/* Header Styles */
+.kz-grid-thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--kz-grid-header-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.kz-grid-th {
+  position: relative;
+  padding: 6px var(--kz-grid-cell-padding-x);
+  font-weight: 700;
+  font-size: var(--kz-grid-font-size);
+  color: var(--kz-grid-header-text);
+  border-bottom: 1px solid var(--kz-grid-border);
+  border-right: 1px solid var(--kz-grid-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.kz-grid-th:last-child {
+  border-right: none;
+}
+
+.kz-grid-th-sortable {
+  cursor: pointer;
+}
+
+/* Header content (the name, with the sort indicator at the right end) */
+.kz-grid-th-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4px;
+}
+
+.kz-grid-th-group .kz-grid-th-content,
+.kz-grid-th-select .kz-grid-th-content {
+  justify-content: center;
+}
+
+.kz-grid-th-select .kz-grid-th-content {
+  padding-right: 0;
+}
+
+.kz-grid-th-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kz-grid-th-sort {
+  font-size: 10px;
+  color: var(--kz-grid-text-muted);
+}
+
+/* With onHeaderClick: sorting only around the indicator. Enlarge the hit area to make it easier to press */
+.kz-grid-th-sort-button {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  margin: -6px -4px -6px 0;
+  cursor: pointer;
+}
+
+.kz-grid-th-sort-button:hover {
+  color: var(--kz-grid-header-text);
+}
+
+/* Right after onHeaderClick returns true (e.g. a copied indicator) */
+.kz-grid-th-label-done {
+  color: var(--kz-grid-accent, var(--kz-grid-header-text));
+}
+
+/* Header name and the sub label below it (the column's headerSubLabel) */
+.kz-grid-th-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+
+.kz-grid-th-labels .kz-grid-th-label {
+  max-width: 100%;
+}
+
+.kz-grid-th-group .kz-grid-th-labels {
+  align-items: center;
+}
+
+/* Copies on click. Changes color right after copying */
+.kz-grid-th-sublabel {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--kz-grid-text-muted);
+  cursor: pointer;
+}
+
+.kz-grid-th-sublabel:hover {
+  color: var(--kz-grid-header-text);
+  text-decoration: underline dotted;
+}
+
+.kz-grid-th-sublabel-copied,
+.kz-grid-th-sublabel-copied:hover {
+  color: var(--kz-grid-accent, var(--kz-grid-header-text));
+  text-decoration: none;
+}
+
+/* Reordering by dragging headers: the header being moved and the insertion line */
+.kz-grid-th-dragging {
+  opacity: 0.4;
+}
+
+.kz-grid-th-drop-before::before,
+.kz-grid-th-drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--kz-grid-accent);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.kz-grid-th-drop-before::before {
+  left: 0;
+}
+
+.kz-grid-th-drop-after::after {
+  right: 0;
+}
+
+/* Virtual scroll spacers above and below */
+.kz-grid-spacer {
+  padding: 0;
+  border: none;
+}
+
+/* Resize Handle */
+.kz-grid-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  z-index: 5;
+}
+
+.kz-grid-resize-handle:hover,
+.kz-grid-resize-handle:active {
+  background-color: var(--kz-grid-accent);
+}
+
+/* 6px is thin for touch, so widen only the hit area into the column (to the left). Widening to the right would put it under the next header.
+   The visuals (:hover, :active colors) stay at the handle's 6px */
+@media (pointer: coarse) {
+  .kz-grid-resize-handle::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+  }
+}
+
+/* Floating Filter Row */
+.kz-grid-floating-filter-row {
+  background-color: var(--kz-grid-header-bg);
+  border-bottom: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-floating-filter-cell {
+  padding: 4px 6px;
+  border-right: 1px solid var(--kz-grid-border);
+  box-sizing: border-box;
+}
+
+.kz-grid-floating-filter-cell:last-child {
+  border-right: none;
+}
+
+/* Header borders (horizontal lines between rows, vertical lines between columns). border-collapse borders are drawn where the table originally is, so they don't move with the sticky header,
+   and when scrolling the rows below show through the border gaps (noticeable when column groups add header rows). So borders are removed and drawn with box-shadow.
+   Pinned columns add --kz-grid-head-line to their own box-shadow. This overrides the borders of .kz-grid-th and .kz-grid-floating-filter-cell, so it comes after them */
+:where(.kz-grid-thead) .kz-grid-th,
+:where(.kz-grid-thead) .kz-grid-floating-filter-cell {
+  --kz-grid-head-line: inset 0 -1px var(--kz-grid-border), inset -1px 0 var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+  border-bottom-style: hidden;
+  border-right-style: hidden;
+  box-shadow: var(--kz-grid-head-line);
+}
+
+:where(.kz-grid-thead) .kz-grid-th:last-child,
+:where(.kz-grid-thead) .kz-grid-floating-filter-cell:last-child {
+  --kz-grid-head-line: inset 0 -1px var(--kz-grid-border);
+}
+
+.kz-grid-filter-input {
+  width: 100%;
+  padding: 3px 6px;
+  font-size: 11px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 4px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.kz-grid-filter-input:focus {
+  border-color: var(--kz-grid-accent);
+}
+
+/* Text floating filter (clear button at the right end only when it has a value) */
+.kz-grid-text-filter {
+  position: relative;
+}
+
+.kz-grid-text-filter .kz-grid-filter-input {
+  padding-right: 18px;
+}
+
+.kz-grid-filter-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--kz-grid-border);
+  color: var(--kz-grid-text);
+  font-size: 10px;
+  line-height: 14px;
+  cursor: pointer;
+}
+
+.kz-grid-filter-clear:hover {
+  background-color: var(--kz-grid-accent);
+  color: #ffffff;
+}
+
+/* Table Row & Cell Styles */
+.kz-grid-row {
+  /* Row state color. Pinned column cells layer this over their opaque background */
+  --kz-grid-row-tint: transparent;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+  border-bottom: 1px solid var(--kz-grid-row-border);
+  background-color: var(--kz-grid-row-tint);
+  height: var(--kz-grid-row-height);
+}
+
+.kz-grid-row:hover,
+.kz-grid-row.kz-grid-row-hovered {
+  --kz-grid-row-tint: var(--kz-grid-row-hover);
+}
+
+.kz-grid-row.kz-grid-row-selected {
+  --kz-grid-row-tint: var(--kz-grid-row-selected);
+}
+
+/* In forced-colors mode background colors are replaced and selected rows can't be told apart. Outline each cell with Highlight
+   (an outline on the row would be hidden under pinned column cells; box-shadow is removed in forced-colors) */
+@media (forced-colors: active) {
+  .kz-grid-row.kz-grid-row-selected > .kz-grid-td {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* Make the focused cell's outline stand out more than the selected row's */
+  .kz-grid-scroll-viewport:focus .kz-grid-row .kz-grid-td.kz-grid-cell-active {
+    outline: 3px solid CanvasText;
+    outline-offset: -3px;
+  }
+}
+
+.kz-grid-td {
+  padding: 0 var(--kz-grid-cell-padding-x);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid var(--kz-grid-row-border);
+  box-sizing: border-box;
+  position: relative;
+}
+
+.kz-grid-td:last-child {
+  border-right: none;
+}
+
+/* Original content of the cell being edited (the td is overflow: visible so the editor box can be wider, so the content is clipped here; wrapping stays on the td) */
+.kz-grid-td-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Zoom the map to this geometry (with onGeometryFocus, at the right end of geometry cells; shown only while the row is hovered) */
+.kz-grid-geom-focus {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 4px;
+  background: var(--kz-grid-bg);
+  color: var(--kz-grid-text-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.kz-grid-row:hover .kz-grid-geom-focus,
+.kz-grid-row-hovered .kz-grid-geom-focus,
+.kz-grid-geom-focus:focus-visible {
+  opacity: 1;
+}
+
+.kz-grid-geom-focus:hover {
+  color: var(--kz-grid-accent);
+  border-color: var(--kz-grid-accent);
+}
+
+/* Dirty Cell (Excel-style corner triangle) */
+.kz-grid-cell-dirty {
+  --kz-grid-cell-dirty-bg: rgba(16, 185, 129, 0.08);
+  background-color: var(--kz-grid-cell-dirty-bg) !important;
+}
+
+/* Pinned columns (position: sticky). Paint the background so columns underneath don't show through, and layer the row state color on top.
+   With border-collapse, sticky cells' borders don't move with them, so the edge line and shadow are drawn with box-shadow.
+   The shadow shows only when columns are hidden on that side (the scroll viewport's data-overflow-left / data-overflow-right) */
+.kz-grid-scroll-viewport {
+  --kz-grid-pinned-shadow-left: 0 0 transparent;
+  --kz-grid-pinned-shadow-right: 0 0 transparent;
+}
+
+.kz-grid-scroll-viewport[data-overflow-left] {
+  --kz-grid-pinned-shadow-left: 4px 0 6px -4px rgba(0, 0, 0, 0.2);
+}
+
+.kz-grid-scroll-viewport[data-overflow-right] {
+  --kz-grid-pinned-shadow-right: -4px 0 6px -4px rgba(0, 0, 0, 0.2);
+}
+
+.kz-grid-pinned {
+  --kz-grid-pinned-line: var(--kz-grid-row-border);
+  position: sticky;
+  z-index: 2;
+  /* Borders are drawn where the table originally is, so they appear and disappear even between pinned cells. hidden takes precedence over the neighboring cell's border */
+  border-left-style: hidden;
+  border-right-style: hidden;
+  box-shadow:
+    inset -1px 0 var(--kz-grid-pinned-line),
+    var(--kz-grid-head-line, 0 0 transparent);
+}
+
+.kz-grid-pinned:last-child {
+  box-shadow: var(--kz-grid-head-line, none);
+}
+
+.kz-grid-th.kz-grid-pinned,
+.kz-grid-floating-filter-cell.kz-grid-pinned {
+  --kz-grid-pinned-line: var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+}
+
+.kz-grid-td.kz-grid-pinned {
+  background-color: var(--kz-grid-bg);
+  background-image: linear-gradient(var(--kz-grid-row-tint), var(--kz-grid-row-tint));
+}
+
+.kz-grid-td.kz-grid-pinned.kz-grid-cell-dirty {
+  background-color: var(--kz-grid-bg) !important;
+  background-image: linear-gradient(var(--kz-grid-cell-dirty-bg), var(--kz-grid-cell-dirty-bg)), linear-gradient(var(--kz-grid-row-tint), var(--kz-grid-row-tint));
+}
+
+.kz-grid-pinned.kz-grid-pinned-left-last {
+  box-shadow:
+    inset -1px 0 var(--kz-grid-border),
+    var(--kz-grid-head-line, 0 0 transparent),
+    var(--kz-grid-pinned-shadow-left);
+}
+
+.kz-grid-pinned.kz-grid-pinned-right-first {
+  box-shadow:
+    inset 1px 0 var(--kz-grid-border),
+    inset -1px 0 var(--kz-grid-pinned-line),
+    var(--kz-grid-head-line, 0 0 transparent),
+    var(--kz-grid-pinned-shadow-right);
+}
+
+.kz-grid-pinned.kz-grid-pinned-right-first:last-child {
+  box-shadow:
+    inset 1px 0 var(--kz-grid-border),
+    var(--kz-grid-head-line, 0 0 transparent),
+    var(--kz-grid-pinned-shadow-right);
+}
+
+.kz-grid-cell-dirty::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 6px 6px 0 0;
+  border-color: #10b981 transparent transparent transparent;
+}
+
+/* The selected cell range with selectionMode: 'cell'. A light tint, with a line around the outside of the range (::after is used by the pending edit marker.
+   Drawn with pseudo-elements rather than backgrounds so it also layers over pinned column and pending edit cell backgrounds) */
+.kz-grid-td.kz-grid-cell-range::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--kz-grid-cell-range-bg, color-mix(in srgb, var(--kz-grid-accent) 12%, transparent));
+  border: 0 solid var(--kz-grid-accent);
+}
+
+.kz-grid-td.kz-grid-cell-range-top::before {
+  border-top-width: 1px;
+}
+
+.kz-grid-td.kz-grid-cell-range-bottom::before {
+  border-bottom-width: 1px;
+}
+
+.kz-grid-td.kz-grid-cell-range-left::before {
+  border-left-width: 1px;
+}
+
+.kz-grid-td.kz-grid-cell-range-right::before {
+  border-right-width: 1px;
+}
+
+/* Cell inline editor (laid over the cell) */
+.kz-grid-cell-editor-box {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  background-color: var(--kz-grid-bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+}
+
+/* Handle for resizing the box (text columns). Normally at the right edge; at the left edge when the box is pushed against the grid's right edge. Multiline: bottom corner, both directions */
+.kz-grid-cell-editor-box.kz-grid-cell-editor-box-resizable-end {
+  padding-right: 8px;
+}
+
+.kz-grid-cell-editor-box.kz-grid-cell-editor-box-resizable-start {
+  padding-left: 8px;
+}
+
+.kz-grid-cell-editor-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.kz-grid-cell-editor-resize-end {
+  right: 0;
+}
+
+.kz-grid-cell-editor-resize-start {
+  left: 0;
+}
+
+.kz-grid-cell-editor-resize::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 2px;
+  height: 12px;
+  max-height: calc(100% - 8px);
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background-color: var(--kz-grid-border);
+}
+
+.kz-grid-cell-editor-resize:hover::after {
+  background-color: var(--kz-grid-accent);
+}
+
+.kz-grid-cell-editor-resize-corner {
+  top: auto;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+.kz-grid-cell-editor-resize-corner.kz-grid-cell-editor-resize-start {
+  cursor: nesw-resize;
+}
+
+.kz-grid-cell-editor-resize-corner::after {
+  top: auto;
+  bottom: 2px;
+  left: auto;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  transform: none;
+  border-radius: 0;
+  background: none;
+  border-right: 2px solid var(--kz-grid-border);
+  border-bottom: 2px solid var(--kz-grid-border);
+}
+
+.kz-grid-cell-editor-resize-corner.kz-grid-cell-editor-resize-start::after {
+  right: auto;
+  left: 1px;
+  border-right: none;
+  border-left: 2px solid var(--kz-grid-border);
+}
+
+.kz-grid-cell-editor-resize-corner:hover::after {
+  background: none;
+  border-color: var(--kz-grid-accent);
+}
+
+/* Box wider than the cell (narrow columns, dates). It overlaps neighboring cells, so a border and shadow raise it */
+.kz-grid-cell-editor-box-floating {
+  top: -3px;
+  bottom: -3px;
+  padding: 0 4px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+.kz-grid-cell-editor {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: calc(100% - 4px);
+  margin: 2px 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  border: 2px solid var(--kz-grid-accent);
+  border-radius: 4px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.kz-grid-cell-editor.kz-grid-cell-editor-invalid {
+  border-color: #ef4444;
+}
+
+.kz-grid-cell-editor-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 4;
+  margin-top: 2px;
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fff;
+  background-color: #dc2626;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.kz-grid-cell-editor-error-hint {
+  margin-left: 8px;
+  opacity: 0.8;
+}
+
+/* "Discard" for unparsable input (text color matches the reason text. The reason box isn't clickable, so only the button is) */
+.kz-grid-editor-discard {
+  margin-left: 8px;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.kz-grid-cell-editor-null {
+  flex: none;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 4px;
+  background-color: var(--kz-grid-header-bg);
+  color: var(--kz-grid-text-muted);
+  cursor: pointer;
+}
+
+/* Multiline input (wrap columns in entity mode). Grows downward from the cell height to fit the content */
+.kz-grid-cell-editor-box-multiline,
+.kz-grid-cell-editor-box-multiline.kz-grid-cell-editor-box-floating {
+  bottom: auto;
+  min-height: 100%;
+  align-items: flex-start;
+}
+
+textarea.kz-grid-cell-editor {
+  height: auto;
+  min-height: 24px;
+  max-height: var(--kz-grid-editor-max-height, 240px);
+  font-family: inherit;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+
+.kz-grid-cell-editor-box-multiline .kz-grid-cell-editor-null {
+  margin-top: 4px;
+}
+
+/* Spatial Badge */
+.kz-spatial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 11px;
+  background-color: light-dark(#f1f5f9, #1e293b);
+  color: light-dark(#334155, #cbd5e1);
+  border: 1px solid light-dark(#e2e8f0, #334155);
+}
+
+/* Toolbar (the top bar. Not used when a function is passed to toolbar) */
+.kz-grid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px var(--kz-grid-cell-padding-x);
+  border-bottom: 1px solid var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+}
+
+.kz-grid-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kz-grid-density {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  background-color: var(--kz-grid-border);
+}
+
+.kz-grid-density-button {
+  padding: 2px 8px;
+  font-size: 11px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--kz-grid-text);
+  cursor: pointer;
+}
+
+.kz-grid-density-button[aria-pressed='true'] {
+  background-color: var(--kz-grid-bg);
+  font-weight: 600;
+}
+
+.kz-grid-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px var(--kz-grid-cell-padding-x);
+  border-top: 1px solid var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+}
+
+.kz-grid-toolbar-count {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-toolbar-button {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 999px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  cursor: pointer;
+}
+
+.kz-grid-toolbar-button-primary {
+  border-color: var(--kz-grid-accent);
+  background-color: var(--kz-grid-accent);
+  color: #ffffff;
+}
+
+/* Columns Tool Panel */
+.kz-grid-tool-panel {
+  width: 260px;
+  border-left: 1px solid var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease;
+}
+
+.kz-grid-tool-panel.collapsed {
+  width: 0;
+  overflow: hidden;
+  border-left: none;
+}
+
+.kz-grid-tool-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-tool-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kz-grid-tool-panel-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kz-grid-tool-panel-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background-color: var(--kz-grid-border);
+}
+
+.kz-grid-tool-panel-close {
+  border: none;
+  background: transparent;
+  color: var(--kz-grid-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kz-grid-tool-panel-search {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-tool-panel-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--kz-grid-accent);
+  border-bottom: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-tool-panel-actions button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kz-grid-tool-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+
+.kz-grid-tool-panel-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 4px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 6px;
+  background-color: var(--kz-grid-bg);
+  font-size: 11px;
+}
+
+.kz-grid-tool-panel-item-dragging {
+  opacity: 0.4;
+}
+
+/* Item right after being moved (accent color, then back, to show where it landed) */
+.kz-grid-tool-panel-item-moved {
+  animation: kz-grid-tool-panel-moved 0.9s ease-out;
+}
+
+@keyframes kz-grid-tool-panel-moved {
+  from {
+    border-color: var(--kz-grid-accent);
+    background-color: color-mix(in srgb, var(--kz-grid-accent) 22%, var(--kz-grid-bg));
+  }
+}
+
+/* Insertion line (in the middle of the gap between items) */
+.kz-grid-tool-panel-drop-before::before,
+.kz-grid-tool-panel-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--kz-grid-accent);
+  pointer-events: none;
+}
+
+.kz-grid-tool-panel-drop-before::before {
+  top: -4px;
+}
+
+.kz-grid-tool-panel-drop-after::after {
+  bottom: -4px;
+}
+
+.kz-grid-tool-panel-handle {
+  flex: none;
+  padding: 0 2px;
+  color: var(--kz-grid-text-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+}
+
+.kz-grid-tool-panel-handle-disabled {
+  cursor: default;
+  visibility: hidden;
+}
+
+.kz-grid-tool-panel-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.kz-grid-tool-panel-label input {
+  cursor: pointer;
+  accent-color: var(--kz-grid-accent);
+}
+
+.kz-grid-tool-panel-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.kz-grid-tool-panel-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.kz-grid-tool-panel-buttons button {
+  border: none;
+  background: transparent;
+  color: var(--kz-grid-text);
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.kz-grid-tool-panel-buttons button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.kz-grid-tool-panel-buttons .kz-grid-tool-panel-pin[aria-pressed='false'] {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.kz-grid-tool-panel-buttons .kz-grid-tool-panel-pin[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.kz-grid-tool-panel-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-tool-panel-save {
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--kz-grid-border);
+  color: var(--kz-grid-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Column header menu (right click) */
+.kz-grid-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 8px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  font-size: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.kz-grid-menu-title {
+  padding: 2px 6px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--kz-grid-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kz-grid-menu-width {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 6px;
+  border-bottom: 1px solid var(--kz-grid-border);
+  margin-bottom: 4px;
+}
+
+.kz-grid-menu-width input {
+  width: 64px;
+  text-align: right;
+}
+
+.kz-grid-menu-apply {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--kz-grid-accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.kz-grid-menu-apply:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kz-grid-menu-item {
+  padding: 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kz-grid-menu-item:hover:not(:disabled),
+.kz-grid-menu-item:focus-visible {
+  background-color: var(--kz-grid-row-hover);
+  outline: none;
+}
+
+.kz-grid-menu-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: none;
+}
+
+/* Row context menu (row actions) */
+.kz-grid-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.kz-grid-menu-action-icon {
+  flex: none;
+  width: 16px;
+  text-align: center;
+}
+
+.kz-grid-menu-action-label {
+  flex: 1;
+}
+
+/* Row action key (shortcut) */
+.kz-grid-menu-action-key {
+  flex: none;
+  margin-left: 12px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-menu-item-danger:not(:disabled) {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.kz-grid-menu-separator {
+  flex: none;
+  margin: 4px 0;
+  border-top: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-menu-item-separated {
+  margin-top: 4px;
+  border-top: 1px solid var(--kz-grid-border);
+  border-radius: 0 0 4px 4px;
+}
+
+/* list values */
+.kz-grid-chips {
+  display: inline-flex;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.kz-grid-chip {
+  --kz-chip-color: var(--kz-grid-accent);
+  flex: none;
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  color: light-dark(var(--kz-chip-color), color-mix(in srgb, var(--kz-chip-color) 65%, white));
+  background-color: light-dark(color-mix(in srgb, var(--kz-chip-color) 10%, transparent), color-mix(in srgb, var(--kz-chip-color) 20%, transparent));
+  border: 1px solid color-mix(in srgb, var(--kz-chip-color) 30%, transparent);
+}
+
+/* Distinct filter (pick from the values in the data) */
+.kz-grid-distinct-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kz-grid-distinct-button > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kz-grid-distinct-button.kz-grid-distinct-active {
+  border-color: var(--kz-grid-accent);
+  color: var(--kz-grid-accent);
+  font-weight: 600;
+}
+
+.kz-grid-distinct {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 8px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  font-size: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.kz-grid-distinct-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.kz-grid-distinct-actions button,
+.kz-grid-distinct-clear {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kz-grid-accent);
+  cursor: pointer;
+}
+
+.kz-grid-distinct-clear {
+  align-self: flex-end;
+}
+
+.kz-grid-distinct-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--kz-grid-border);
+  padding-top: 4px;
+}
+
+.kz-grid-distinct-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.kz-grid-distinct-item:hover {
+  background-color: var(--kz-grid-row-hover);
+}
+
+.kz-grid-distinct-item input {
+  accent-color: var(--kz-grid-accent);
+}
+
+.kz-grid-distinct-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kz-grid-distinct-blank .kz-grid-distinct-label {
+  font-style: italic;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-distinct-count {
+  font-family: monospace;
+  font-size: 10px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-distinct-note {
+  padding: 2px 4px 4px;
+  font-size: 10px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-distinct-empty {
+  padding: 6px 4px;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-null {
+  font-family: monospace;
+  font-size: 10px;
+  font-style: italic;
+  color: var(--kz-grid-text-muted);
+  opacity: 0.7;
+}
+
+/* Number filter (the button on the left switches between = ≧ ≦ ≠ 〜 [blank]) */
+.kz-grid-number-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kz-grid-number-op {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 4px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-accent);
+  /* Monospace fonts lack ≧ ≦ ≠, which then render in another font and look mismatched */
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.kz-grid-number-op:hover {
+  border-color: var(--kz-grid-accent);
+}
+
+.kz-grid-number-op.kz-grid-number-op-blank {
+  flex: 1;
+  font-size: 11px;
+  background-color: var(--kz-grid-row-selected);
+}
+
+.kz-grid-number-filter input:disabled {
+  display: none;
+}
+
+.kz-grid-filter-input[aria-invalid='true'] {
+  border-color: #ef4444;
+}
+
+.kz-grid-distinct-free {
+  padding: 4px 6px;
+  border: 1px dashed var(--kz-grid-accent);
+  border-radius: 4px;
+  background: none;
+  color: var(--kz-grid-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kz-grid-distinct-free-active {
+  border-style: solid;
+  background-color: var(--kz-grid-row-selected);
+}
+
+.kz-grid-number-menu {
+  width: 160px;
+}
+
+.kz-grid-number-menu .kz-grid-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kz-grid-number-menu-symbol {
+  min-width: 36px;
+  font-weight: 700;
+  color: var(--kz-grid-accent);
+}
+
+.kz-grid-menu-item-active {
+  background-color: var(--kz-grid-row-selected);
+}
+
+/* Tag editor (editing list columns. Rendered into body and placed over the cell; TagEditor sets position and width) */
+.kz-grid-tag-editor {
+  position: fixed;
+  z-index: 1000;
+  font-size: var(--kz-grid-font-size);
+  border: 2px solid var(--kz-grid-accent);
+  border-radius: 4px;
+  background-color: var(--kz-grid-bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  white-space: normal;
+}
+
+.kz-grid-tag-editor.kz-grid-tag-editor-invalid {
+  border-color: #ef4444;
+}
+
+.kz-grid-tag-editor-error {
+  padding: 3px 8px 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #dc2626;
+}
+
+.kz-grid-tag-editor-error-hint {
+  margin-left: 8px;
+  opacity: 0.7;
+}
+
+.kz-grid-tag-editor-input-invalid {
+  color: #dc2626;
+}
+
+.kz-grid-tag-editor-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+
+.kz-grid-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.kz-grid-tag button {
+  padding: 0 3px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.kz-grid-tag button:hover {
+  opacity: 1;
+}
+
+.kz-grid-tag.kz-grid-tag-invalid {
+  --kz-chip-color: #ef4444 !important;
+  text-decoration: line-through;
+}
+
+.kz-grid-tag-editor-input {
+  flex: 1;
+  min-width: 80px;
+  padding: 2px;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--kz-grid-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.kz-grid-tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--kz-grid-border);
+}
+
+.kz-grid-tag-suggestion {
+  padding: 1px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+
+.kz-grid-tag-suggestion:hover,
+.kz-grid-tag-suggestion-active {
+  border-color: var(--kz-grid-accent);
+}
+
+/* Row selection checkbox column */
+.kz-grid-select-checkbox {
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+  accent-color: var(--kz-grid-accent);
+}
+
+/* While dragging over the checkbox column or cells (selectionMode: 'cell') to select a range, don't select text */
+.kz-grid-drag-selecting {
+  user-select: none;
+}
+
+/* Date filter (From / To popover. Same frame as the distinct filter) */
+.kz-grid-date-filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kz-grid-date-filter-field > span {
+  min-width: 32px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-grid-date-filter-field input:disabled {
+  opacity: 0.5;
+}
+
+/* Boolean */
+.kz-grid-boolean {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kz-grid-boolean-true {
+  font-weight: 700;
+  color: var(--kz-grid-accent);
+}
+
+/* Text-only toolbar button (clear filters) */
+.kz-grid-toolbar-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kz-grid-accent);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Row actions (rowActions. Column pinned to the right)
+   ========================================================================== */
+
+.kz-grid-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+.kz-grid-row-action {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--kz-grid-text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kz-grid-row-action-icon {
+  width: 24px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.kz-grid-row-action:hover:not(:disabled),
+.kz-grid-row-action:focus-visible {
+  border-color: var(--kz-grid-border);
+  background: var(--kz-grid-bg);
+  color: var(--kz-grid-accent);
+}
+
+.kz-grid-row-action-danger:hover:not(:disabled),
+.kz-grid-row-action-danger:focus-visible {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.kz-grid-row-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Visually hidden, for screen readers only (the actions column header) */
+.kz-grid-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Entity Mode (mode="entity". List views for admin screens)
+   Row height grows from --kz-grid-row-height (minimum) to fit the content. Vertical borders are removed, leaving only lines between rows
+   ========================================================================== */
+
+.kz-grid-mode-entity .kz-grid-td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-right: none;
+}
+
+.kz-grid-mode-entity :where(.kz-grid-thead) .kz-grid-th,
+.kz-grid-mode-entity :where(.kz-grid-thead) .kz-grid-floating-filter-cell {
+  --kz-grid-head-line: inset 0 -1px var(--kz-grid-border);
+}
+
+/* Also remove the lines between pinned columns (the pinned edge line and shadow stay) */
+.kz-grid-mode-entity .kz-grid-pinned {
+  --kz-grid-pinned-line: transparent;
+}
+
+/* Two-line cells (the column's secondary) */
+.kz-grid-two-line {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.kz-grid-two-line-primary,
+.kz-grid-two-line-secondary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kz-grid-two-line-secondary {
+  color: var(--kz-grid-text-muted);
+  font-size: 0.92em;
+}
+
+/* Wrapping columns (the column's wrap). The row grows */
+.kz-grid-mode-entity .kz-grid-td-wrap {
+  /* Keep line breaks in the text */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.kz-grid-mode-entity .kz-grid-td-wrap .kz-grid-chips {
+  flex-wrap: wrap;
+}
+
+/* Row actions only on the hovered row, the row hovered elsewhere (e.g. on the map), the selected row, and the row entered by keyboard. Always shown on touch devices */
+.kz-grid-mode-entity .kz-grid-row-actions {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.kz-grid-mode-entity .kz-grid-row:hover .kz-grid-row-actions,
+.kz-grid-mode-entity .kz-grid-row-hovered .kz-grid-row-actions,
+.kz-grid-mode-entity .kz-grid-row-selected .kz-grid-row-actions,
+.kz-grid-mode-entity .kz-grid-scroll-viewport:focus .kz-grid-row-active .kz-grid-row-actions,
+.kz-grid-mode-entity .kz-grid-row-actions:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .kz-grid-mode-entity .kz-grid-row-actions {
+    opacity: 1;
+  }
+}
+
+/* Message when there are no columns or no rows (stays at the left edge when scrolling horizontally) */
+/* When showing the reason, shrink the scroll viewport to the header height and show the reason in the rest */
+.kz-grid-scroll-viewport-empty {
+  flex: 0 0 auto;
+}
+
+.kz-grid-empty {
+  flex: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--kz-grid-text-muted);
+  font-size: 13px;
+}

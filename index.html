@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kazamap-grid demo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        padding: 24px;
+      }
+      body.dark {
+        background-color: #090d16;
+        color: #f8fafc;
+      }
+      /* Rows whose data value changed while being edited (conflictsOf → getRowClassName) */
+      .kz-grid-row.demo-row-conflict {
+        --kz-grid-row-tint: rgba(245, 158, 11, 0.22);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/demo/main.tsx"></script>
+  </body>
+</html>

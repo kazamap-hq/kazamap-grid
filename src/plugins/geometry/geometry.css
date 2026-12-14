@@ -1,0 +1,229 @@
+/* ==========================================================================
+   kazamap-grid geometry plugin
+   ========================================================================== */
+
+.kz-geom-cell {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kz-geom-cell:hover .kz-spatial-badge {
+  border-color: var(--kz-grid-accent);
+}
+
+.kz-geom-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 6px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kz-geom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kz-geom-btn-primary {
+  border-color: var(--kz-grid-accent);
+  background-color: var(--kz-grid-accent);
+  color: #ffffff;
+}
+
+/* Popup (placed in document.body, so colors use :root variables that work outside the grid. Dark or light follows color-scheme in grid.css) */
+.kz-geom-popup {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 8px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  font-size: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.kz-geom-popup-map {
+  position: relative;
+  flex: 1;
+}
+
+.kz-geom-popup-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background-color: light-dark(rgba(255, 255, 255, 0.8), rgba(17, 24, 39, 0.8));
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-geom-popup-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+}
+
+.kz-geom-popup-summary {
+  flex: 1;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+/* Editor */
+.kz-geom-editor {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  font-size: 12px;
+}
+
+/* Focus moves to the box when opened (no outline) */
+.kz-geom-editor:focus {
+  outline: none;
+}
+
+.kz-geom-editor-grid {
+  position: absolute;
+  z-index: 50;
+}
+
+.kz-geom-editor-viewport {
+  position: fixed;
+  z-index: 1000;
+}
+
+.kz-geom-editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--kz-grid-border);
+  background-color: var(--kz-grid-header-bg);
+}
+
+.kz-geom-editor-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kz-geom-editor-title code {
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-geom-editor-summary {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-geom-editor-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-geom-editor-field select {
+  padding: 2px 4px;
+  font-size: 11px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 4px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+}
+
+.kz-geom-editor-count {
+  font-family: monospace;
+}
+
+.kz-geom-editor-notice {
+  padding: 4px 12px;
+  font-size: 11px;
+  background-color: light-dark(#fef3c7, #422006);
+  color: light-dark(#92400e, #fcd34d);
+}
+
+.kz-geom-editor-map {
+  position: relative;
+  flex: 1;
+}
+
+.kz-geom-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+}
+
+.kz-geom-btn-danger {
+  border-color: #ef4444;
+  color: light-dark(#dc2626, #f87171);
+}
+
+/* Confirmation to discard changes (overlaid inside the editor) */
+.kz-geom-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+.kz-geom-confirm {
+  width: min(360px, calc(100% - 32px));
+  padding: 16px;
+  border: 1px solid var(--kz-grid-border);
+  border-radius: 10px;
+  background-color: var(--kz-grid-bg);
+  color: var(--kz-grid-text);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+.kz-geom-confirm-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kz-geom-confirm-body {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--kz-grid-text-muted);
+}
+
+.kz-geom-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
