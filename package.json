@@ -33,7 +33,7 @@
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json",
     "build:demo": "vite build --mode demo",
     "perf": "node scripts/perf.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
@@ -78,9 +78,11 @@
     "@tanstack/react-virtual": "^3.11.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@kazamap/react-maplibre-draw": "^0.1.1",
     "@testing-library/react": "^16.3.3",
     "@types/geojson": "^7946.0.16",
+    "@types/node": "24.19.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
