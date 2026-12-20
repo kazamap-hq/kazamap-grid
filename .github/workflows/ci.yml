@@ -29,6 +29,8 @@ jobs:
       - run: npm run format:check
       # Type-checks the package, its tests and the demo, then builds the library (dist/) and its type declarations
       - run: npm run build
+      # The scripts Node runs as they are (scripts/security-review.ts)
+      - run: npx tsc -p scripts
       # Pure logic without a DOM, and the grid's hooks and components in jsdom
       - run: npm test
       # The demo for GitHub Pages builds (pages.yml deploys it when a release is published)
