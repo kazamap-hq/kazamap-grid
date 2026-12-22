@@ -661,6 +661,8 @@ src/
   push to `main` and each pull request
 - **Pages** ([`pages.yml`](.github/workflows/pages.yml)): deploys the demo when a release is published, built from the
   release's tag, so the demo is the version on npm
+- **Release** ([`release.yml`](.github/workflows/release.yml)): on a version tag, runs CI on it and stages the version
+  on npm
 - **CodeQL** ([`codeql.yml`](.github/workflows/codeql.yml)): GitHub's static security analysis of the code and the
   workflows
 - **Security review** ([`security-review.yml`](.github/workflows/security-review.yml)): an AI review for security only,
@@ -671,15 +673,19 @@ src/
 
 ### Releasing
 
-[`scripts/release.sh`](scripts/release.sh) does it in two steps, each from an up-to-date `main`:
+Releases go through npm's [staged publishing](https://docs.npmjs.com/staged-publishing): GitHub Actions stages the
+version with trusted publishing (no npm token anywhere), and it is public only once a maintainer approves it.
+[`scripts/release.sh`](scripts/release.sh) drives it from an up-to-date `main`:
 
 ```bash
 scripts/release.sh prepare minor  # patch (the default), minor or major: opens the pull request "Release vX.Y.Z"
-scripts/release.sh publish        # once that is merged: tags vX.Y.Z, publishes to npm, creates the GitHub release
+scripts/release.sh publish        # once that is merged: pushes the tag vX.Y.Z
+# the Release workflow runs CI on the tag and stages the version: approve it on npmjs.com (2FA), then
+scripts/release.sh publish        # again: creates the GitHub release
 ```
 
-`publish` stops unless CI passed on main's commit, and skips what is already done (the tag, the npm version, the
-release), so after a failure the same command goes on from where it stopped.
+`publish` stops unless CI passed on main's commit, and skips what is already done, so the same command goes on from
+where it stopped.
 
 ## License
 
