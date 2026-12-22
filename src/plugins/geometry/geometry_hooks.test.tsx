@@ -8,8 +8,10 @@ import type { CellEditorProps } from '../../types';
 const draw = vi.hoisted(() => ({ props: null as any }));
 vi.mock('maplibre-gl', () => ({
   Map: class {
-    on(_: string, fn: () => void) {
-      fn();
+    // Only style.load comes: the plugin must not wait for load (the basemap's tiles)
+    on() {}
+    once(type: string, fn: () => void) {
+      if (type === 'style.load') fn();
     }
     remove() {}
     resize() {}
@@ -124,6 +126,11 @@ describe('baseOf', () => {
 });
 
 describe('GeometryEditor', () => {
+  it('can be edited once the style has loaded, without waiting for the tiles', () => {
+    render(<GeometryEditor {...editorProps(point(139, 35))} options={options()} />);
+    expect(draw.props.map).not.toBeNull();
+  });
+
   it('with parseGeometry, reads WKT as an existing shape and shows no replace warning', () => {
     render(<GeometryEditor {...editorProps('SRID=4326;POINT(139 35)')} options={options({ parseGeometry: parseWkt })} />);
     expect(draw.props.value.geometry).toEqual(point(139, 35));

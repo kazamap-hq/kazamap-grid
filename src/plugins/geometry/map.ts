@@ -98,7 +98,8 @@ export function useMapInstance(
       attributionControl: { compact: true },
       ...(bounds ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 17 } } : fallbackView),
     });
-    m.on('load', () => setMap(m));
+    // Not load: it also waits for the basemap's tiles, and on a slow connection nothing could be seen or edited until then
+    m.once('style.load', () => setMap(m));
     return () => {
       setMap(null);
       m.remove();
