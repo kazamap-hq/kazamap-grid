@@ -568,9 +568,17 @@ add types of your own.
   the app's TanStack types do not mix with the grid's: import the types from `@kazamap/grid`
 - **One React, one maplibre-gl**: a package linked from a folder (`file:`, `npm link`) can pick up a second React from
   its own `node_modules` ("Invalid hook call"). With Vite, set `resolve.dedupe: ['react', 'react-dom', 'maplibre-gl']`
-- **maplibre-gl 6 and Vite**: maplibre-gl 6 loads its worker from a file next to it, which Vite's dependency
-  pre-bundling does not copy (404). Leave it out: `optimizeDeps: { exclude: ['maplibre-gl'] }` (as in this repository's
-  [`vite.config.ts`](vite.config.ts))
+- **maplibre-gl 6 and Vite**: maplibre-gl 6 loads its worker from a file next to it, which Vite copies neither for the
+  dev server nor into a build ("Worker failed to load"). Give it the address once, before the first map (maplibre-gl
+  6.13 or later; maplibre-gl 5 needs none of this):
+
+  ```ts
+  import { setWorkerUrl } from 'maplibre-gl';
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+  setWorkerUrl(workerUrl);
+  ```
+
 - **Import the CSS**: `@kazamap/grid/styles.css` once; with the geometry plugin also
   `maplibre-gl/dist/maplibre-gl.css` and `@kazamap/react-maplibre-draw/style.css`
 - **Give the parent a height** (see [Quick start](#quick-start))
